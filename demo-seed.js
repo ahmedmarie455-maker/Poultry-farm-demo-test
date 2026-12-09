@@ -4,9 +4,23 @@ const SEED_KEY = "mar3y_demo_test_seed_v1";
 const DEMO_USER = "demo";
 const DEMO_PASSWORD = "Mar3yDemo2026!";
 
+function ensureFundingValidator() {
+  if (window.PartnerFundingValidation) return Promise.resolve(window.PartnerFundingValidation);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "./js/partner-funding-validation.js";
+    script.onload = () => window.PartnerFundingValidation
+      ? resolve(window.PartnerFundingValidation)
+      : reject(new Error("Partner funding validator did not initialize."));
+    script.onerror = () => reject(new Error("Could not load partner funding validator."));
+    document.head.appendChild(script);
+  });
+}
+
 async function seedDemo() {
   if (localStorage.getItem(SEED_KEY) === "complete") return;
   if (!window.DB || !window.AuthService || !window.TxService || !window.App) throw new Error("Demo prerequisites are missing.");
+  const fundingValidator = await ensureFundingValidator();
 
   DB.settings.farmName = "Mar3y Poultry Farm — DEMO";
   DB.settings.currency = "EGP";
@@ -34,10 +48,19 @@ async function seedDemo() {
     { id: "DEMO-P-3", name: "الشريك الثالث — تجريبي", phone: "", ownershipPct: null, profitSharePct: null, manualPct: null },
     { id: "DEMO-MANAGER", name: "الشريك الرابع — المدير", phone: "", ownershipPct: null, profitSharePct: null, manualPct: null }
   ];
+  const demoPartnerIds = new Set(partners.map(partner => partner.id));
+  const previousDemoFunding = (DB.partnerTx || []).filter(tx =>
+    demoPartnerIds.has(String(tx.partnerId)) && ["capex", "opex"].includes(String(tx.capitalClass || "").toLowerCase())
+  );
+  if (previousDemoFunding.length) {
+    throw new Error("Partial demo funding already exists. Refusing to add the same synthetic payments again.");
+  }
   DB.partners = partners;
 
-  // Illustrative funding: all four partners fund equally; the manager's 25% funding
-  // obligation is distinct from the separate 25% management allocation on profit.
+  // This sample scenario funds CAPEX and OPEX equally across four partners.
+  // Therefore the manager pays 25%; the other three share the remaining 75%.
+  // This is sample data only, not a rule that other projects must split equally.
+  // The separate 25% management allocation is calculated from positive net profit.
   for (const p of partners) {
     TxService.savePartnerTx({
       date: "2026-09-25", partnerId: p.id, type: "إيداع رأس مال",
@@ -57,6 +80,16 @@ async function seedDemo() {
       accountId: cashId, notes: "تمويل مصروفات التشغيل للدورة التجريبية — 25%"
     });
   }
+
+  const fundingTransactions = (DB.partnerTx || []).filter(tx =>
+    demoPartnerIds.has(String(tx.partnerId)) && ["capex", "opex"].includes(String(tx.capitalClass || "").toLowerCase())
+  );
+  fundingValidator.validateFunding({
+    partners,
+    transactions: fundingTransactions,
+    managerPartnerId: "DEMO-MANAGER",
+    expectedTotals: { capex: 100000, opex: 150000 }
+  });
 
   const supplier = TxService.saveParty("supplier", { name: "مورد الأعلاف — تجريبي", notes: "بيانات افتراضية" });
   const feed = {
