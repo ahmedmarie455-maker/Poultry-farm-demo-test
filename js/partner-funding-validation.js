@@ -41,15 +41,13 @@
       const amount = money(tx.amount, "transactions[" + index + "].amount");
       if (!tx.accountMethod || !tx.accountId) throw new Error("Funding contribution is missing its paid account at index " + index + ".");
       if (!tx.id) throw new Error("Funding contribution is missing its transaction ID at index " + index + ".");
-      const linkedCash = cashTransactions.filter(effect => effect.refType === "partnerTx" && String(effect.refId) === String(tx.id));
+      const id = String(tx.id);
+      if (seenIds.has(id)) throw new Error("Duplicate funding transaction ID: " + id);
+      seenIds.add(id);
+      const linkedCash = cashTransactions.filter(effect => effect.refType === "partnerTx" && String(effect.refId) === id);
       if (linkedCash.length !== 1 || linkedCash[0].type !== "وارد" ||
           Math.abs(Number(linkedCash[0].amount) - amount) > 0.01) {
         throw new Error("Funding contribution " + tx.id + " must have exactly one matching paid cash/bank receipt.");
-      }
-      if (tx.id != null && String(tx.id)) {
-        const id = String(tx.id);
-        if (seenIds.has(id)) throw new Error("Duplicate funding transaction ID: " + id);
-        seenIds.add(id);
       }
       const paymentKey = [partnerId, capitalClass, String(tx.date || ""), amount.toFixed(2), String(tx.type)].join("|");
       if (seenPayments.has(paymentKey)) throw new Error("Duplicate funding payment detected for partner " + partnerId + " (" + capitalClass + ").");
