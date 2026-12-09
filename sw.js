@@ -3,7 +3,7 @@ const CACHE_VERSION = "mar3y-demo-test-v1";
 const APP_SHELL = [
   "./", "./index.html", "./manifest.webmanifest", "./demo-seed.js",
   "./js/supabase-data-layer.js", "./js/supabase-transaction-layer.js",
-  "./js/cloud-migration-planner.js", "./js/partner-allocation-engine.js",
+  "./js/cloud-migration-planner.js", "./js/partner-allocation-engine.js", "./js/partner-funding-validation.js",
   "./icons/mar3y-logo.svg", "./icons/mar3y-pwa.svg"
 ];
 self.addEventListener("install", event => {
