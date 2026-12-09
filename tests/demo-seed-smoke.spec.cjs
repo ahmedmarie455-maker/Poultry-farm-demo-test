@@ -61,4 +61,16 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
   expect(state.feedPurchase).toBe(112500);
   expect(state.capexExpenses).toBe(100000);
   expect(pageErrors).toEqual([]);
+
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 45000 });
+  await page.waitForTimeout(1500);
+  const afterReload = await page.evaluate(() => ({
+    seed: localStorage.getItem("mar3y_demo_test_seed_v1"),
+    partnerTx: (window.DB?.partnerTx || []).length,
+    fundingReceipts: [...(window.DB?.treasuryTx || []), ...(window.DB?.bankTx || [])]
+      .filter(tx => tx.refType === "partnerTx").length
+  }));
+  expect(afterReload.seed).toBe("complete");
+  expect(afterReload.partnerTx).toBe(8);
+  expect(afterReload.fundingReceipts).toBe(8);
 });
