@@ -7671,7 +7671,7 @@ window.DB = null;
 
 const App = {
   currentView: "dashboard",
-  navCollapsed: (() => { try { return JSON.parse(localStorage.getItem("mar3y_erp_v7_nav_collapsed") || localStorage.getItem("mar3y_erp_v5_nav_collapsed") || "{}"); } catch (_) { return {}; } })(),
+  navCollapsed: (() => { try { return JSON.parse(localStorage.getItem("mar3y_demo_test_nav_collapsed") || localStorage.getItem("mar3y_demo_test_nav_collapsed") || "{}"); } catch (_) { return {}; } })(),
   async init() {
     this.injectPWAManifest();
     window.DB = StorageEngine.load();
@@ -7993,7 +7993,7 @@ const App = {
     const group = document.querySelector(`[data-nav-group="${index}"]`);
     const nextCollapsed = group ? !group.classList.contains("collapsed") : !Boolean(this.navCollapsed[index]);
     this.navCollapsed[index] = nextCollapsed;
-    try { localStorage.setItem("mar3y_erp_v7_nav_collapsed", JSON.stringify(this.navCollapsed)); } catch (_) {}
+    try { localStorage.setItem("mar3y_demo_test_nav_collapsed", JSON.stringify(this.navCollapsed)); } catch (_) {}
     if (group) group.classList.toggle("collapsed", nextCollapsed);
   },
   openCommandPalette() {
@@ -8329,7 +8329,7 @@ document.addEventListener('DOMContentLoaded', () => {
    ======================================================================== */
 
 // Make local preference keys versioned without disturbing the V6 rollback copy.
-App.navCollapsed = (() => { try { return JSON.parse(localStorage.getItem("mar3y_erp_v7_nav_collapsed") || localStorage.getItem("mar3y_erp_v7_nav_collapsed") || "{}"); } catch (_) { return {}; } })();
+App.navCollapsed = (() => { try { return JSON.parse(localStorage.getItem("mar3y_demo_test_nav_collapsed") || localStorage.getItem("mar3y_demo_test_nav_collapsed") || "{}"); } catch (_) { return {}; } })();
 
 // Partner loans are liabilities, not partner equity and never enter profit-share capital basis.
 const _v7OriginalBindEvents = App.bindGlobalEvents.bind(App);
