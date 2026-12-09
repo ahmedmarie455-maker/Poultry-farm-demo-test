@@ -17,8 +17,16 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
     demoMode: window.DB?.settings?.demoMode,
     partners: window.DB?.partners?.length || 0,
     partnerTx: window.DB?.partnerTx?.length || 0,
+    fundingValidatorPresent: !!window.PartnerFundingValidation,
     capexContributions: (window.DB?.partnerTx || []).filter(x => x.capitalClass === "capex").reduce((s, x) => s + Number(x.amount || 0), 0),
     opexContributions: (window.DB?.partnerTx || []).filter(x => x.capitalClass === "opex").reduce((s, x) => s + Number(x.amount || 0), 0),
+    managerCapexContributions: (window.DB?.partnerTx || []).filter(x => x.partnerId === "DEMO-MANAGER" && x.capitalClass === "capex").reduce((s, x) => s + Number(x.amount || 0), 0),
+    managerOpexContributions: (window.DB?.partnerTx || []).filter(x => x.partnerId === "DEMO-MANAGER" && x.capitalClass === "opex").reduce((s, x) => s + Number(x.amount || 0), 0),
+    duplicateFundingPayments: (() => {
+      const rows = (window.DB?.partnerTx || []).filter(x => ["capex", "opex"].includes(String(x.capitalClass || "").toLowerCase()));
+      const keys = rows.map(x => [x.partnerId, x.capitalClass, x.date, Number(x.amount || 0).toFixed(2), x.type].join("|"));
+      return keys.length - new Set(keys).size;
+    })(),
     cycles: (window.DB?.cycles || []).map(c => ({ status: c.status, logs: (c.logs || []).length, initialCount: c.initialCount, snapshot: !!c.profitAllocationSnapshot })),
     sales: window.DB?.sales?.length || 0,
     feedPurchase: (window.DB?.purchases || []).reduce((s, p) => s + Number(p.total || 0), 0),
@@ -36,8 +44,14 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
   expect(state.demoMode).toBe(true);
   expect(state.partners).toBe(4);
   expect(state.partnerTx).toBe(8);
+  expect(state.fundingValidatorPresent).toBe(true);
   expect(state.capexContributions).toBe(100000);
   expect(state.opexContributions).toBe(150000);
+  expect(state.managerCapexContributions).toBe(25000);
+  expect(state.managerOpexContributions).toBe(37500);
+  expect(state.managerCapexContributions / state.capexContributions * 100).toBe(25);
+  expect(state.managerOpexContributions / state.opexContributions * 100).toBe(25);
+  expect(state.duplicateFundingPayments).toBe(0);
   expect(state.cycles).toHaveLength(1);
   expect(state.cycles[0].status).toBe("مغلقة");
   expect(state.cycles[0].logs).toBe(36);
