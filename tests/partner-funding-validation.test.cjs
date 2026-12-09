@@ -1,0 +1,95 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { validateFunding } = require("../js/partner-funding-validation.js");
+
+const partners = [
+  { id: "P1", name: "Partner 1" },
+  { id: "P2", name: "Partner 2" },
+  { id: "P3", name: "Partner 3" },
+  { id: "MGR", name: "Manager" }
+];
+
+function tx(id, partnerId, capitalClass, amount, date) {
+  return { id, partnerId, capitalClass, amount, date: date || (capitalClass === "capex" ? "2026-09-25" : "2026-10-01"), type: "إيداع رأس مال" };
+}
+
+function validTransactions() {
+  return [
+    tx("c1", "P1", "capex", 25000), tx("c2", "P2", "capex", 25000),
+    tx("c3", "P3", "capex", 25000), tx("cm", "MGR", "capex", 25000),
+    tx("o1", "P1", "opex", 37500), tx("o2", "P2", "opex", 37500),
+    tx("o3", "P3", "opex", 37500), tx("om", "MGR", "opex", 37500)
+  ];
+}
+
+const input = transactions => ({
+  partners,
+  transactions,
+  managerPartnerId: "MGR",
+  expectedTotals: { capex: 100000, opex: 150000 }
+});
+
+test("accepts exact CAPEX and OPEX totals with manager funding 25% of each", () => {
+  const result = validateFunding(input(validTransactions()));
+  assert.deepEqual(result.totals, { capex: 100000, opex: 150000 });
+  assert.deepEqual(result.managerTotals, { capex: 25000, opex: 37500 });
+  assert.deepEqual(result.managerPct, { capex: 25, opex: 25 });
+  assert.equal(result.transactionCount, 8);
+  assert.equal(result.uniquePaymentCount, 8);
+});
+
+test("rejects manager CAPEX contribution below 25%", () => {
+  const rows = validTransactions();
+  rows[3] = tx("cm", "MGR", "capex", 24999);
+  assert.throws(() => validateFunding(input(rows)), /CAPEX contribution must equal 25%/);
+});
+
+test("rejects manager OPEX contribution below 25%", () => {
+  const rows = validTransactions();
+  rows[7] = tx("om", "MGR", "opex", 37499);
+  assert.throws(() => validateFunding(input(rows)), /OPEX contribution must equal 25%/);
+});
+
+test("rejects duplicate transaction IDs", () => {
+  const rows = validTransactions();
+  rows[7].id = rows[0].id;
+  assert.throws(() => validateFunding(input(rows)), /Duplicate funding transaction ID/);
+});
+
+test("rejects duplicate logical payments even when IDs differ", () => {
+  const rows = validTransactions();
+  rows.push({ ...rows[0], id: "different-id" });
+  assert.throws(() => validateFunding(input(rows)), /Duplicate funding payment detected/);
+});
+
+test("rejects unknown partners and invalid capital classes", () => {
+  const unknownPartner = validTransactions();
+  unknownPartner[0] = tx("c1", "NOT-A-PARTNER", "capex", 25000);
+  assert.throws(() => validateFunding(input(unknownPartner)), /unknown partner/);
+
+  const invalidClass = validTransactions();
+  invalidClass[0] = tx("c1", "P1", "other", 25000);
+  assert.throws(() => validateFunding(input(invalidClass)), /invalid capital class/);
+});
+
+test("rejects non-capital, zero, negative, and non-finite contributions", () => {
+  const wrongType = validTransactions();
+  wrongType[0].type = "مصروف";
+  assert.throws(() => validateFunding(input(wrongType)), /must be a capital contribution/);
+
+  for (const amount of [0, -1, NaN, Infinity]) {
+    const rows = validTransactions();
+    rows[0].amount = amount;
+    assert.throws(() => validateFunding(input(rows)), /positive finite amount/);
+  }
+});
+
+test("rejects incorrect funding totals even when manager percentage is correct", () => {
+  const rows = validTransactions();
+  rows[0].amount = 26000;
+  assert.throws(() => validateFunding(input(rows)), /CAPEX funding total mismatch/);
+});
+
+test("requires an identified manager present in the partner list", () => {
+  assert.throws(() => validateFunding({ ...input(validTransactions()), managerPartnerId: "missing" }), /valid manager partner/);
+});
