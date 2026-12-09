@@ -31,6 +31,9 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
     sales: window.DB?.sales?.length || 0,
     feedPurchase: (window.DB?.purchases || []).reduce((s, p) => s + Number(p.total || 0), 0),
     capexExpenses: (window.DB?.expenses || []).filter(x => x.isCapex).reduce((s, x) => s + Number(x.amount || 0), 0),
+    opexExpenses: (window.DB?.expenses || []).filter(x => !x.isCapex).reduce((s, x) => s + Number(x.amount || 0), 0)
+      + (window.DB?.purchases || []).reduce((s, x) => s + Number(x.total || 0), 0)
+      + (window.DB?.dailyLabor || []).reduce((s, x) => s + Number(x.total || (Number(x.days || 0) * Number(x.dailyRate || 0))), 0),
     loginError: document.getElementById("login-error")?.innerText || "",
     bodyText: document.body.innerText.slice(0, 700)
   }));
@@ -46,9 +49,10 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
   expect(state.partnerTx).toBe(8);
   expect(state.fundingValidatorPresent).toBe(true);
   expect(state.capexContributions).toBe(100000);
-  expect(state.opexContributions).toBe(150000);
+  expect(state.opexContributions).toBe(146500);
+  expect(state.opexContributions).toBe(state.opexExpenses);
   expect(state.managerCapexContributions).toBe(25000);
-  expect(state.managerOpexContributions).toBe(37500);
+  expect(state.managerOpexContributions).toBe(36625);
   expect(state.managerCapexContributions / state.capexContributions * 100).toBe(25);
   expect(state.managerOpexContributions / state.opexContributions * 100).toBe(25);
   expect(state.duplicateFundingPayments).toBe(0);
