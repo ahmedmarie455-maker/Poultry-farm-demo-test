@@ -19,7 +19,9 @@ function ensureFundingValidator() {
 
 async function seedDemo() {
   if (localStorage.getItem(SEED_KEY) === "complete") return;
-  if (!window.DB || !window.AuthService || !window.TxService || !window.App) throw new Error("Demo prerequisites are missing.");
+  if (!window.DB || typeof AuthService === "undefined" || typeof TxService === "undefined" || typeof App === "undefined") {
+    throw new Error("Demo prerequisites are missing.");
+  }
   const fundingValidator = await ensureFundingValidator();
 
   DB.settings.farmName = "Mar3y Poultry Farm — DEMO";
