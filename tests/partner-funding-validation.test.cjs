@@ -10,7 +10,7 @@ const partners = [
 ];
 
 function tx(id, partnerId, capitalClass, amount, date) {
-  return { id, partnerId, capitalClass, amount, date: date || (capitalClass === "capex" ? "2026-09-25" : "2026-10-01"), type: "إيداع رأس مال" };
+  return { id, partnerId, capitalClass, amount, date: date || (capitalClass === "capex" ? "2026-09-25" : "2026-10-01"), type: "إيداع رأس مال", accountMethod: "نقدي (خزنة)", accountId: "CASH-1" };
 }
 
 function validTransactions() {
@@ -25,6 +25,10 @@ function validTransactions() {
 const input = transactions => ({
   partners,
   transactions,
+  cashTransactions: transactions.map(row => ({
+    id: "receipt-" + row.id, refType: "partnerTx", refId: row.id,
+    type: "وارد", amount: row.amount, date: row.date
+  })),
   managerPartnerId: "MGR",
   expectedTotals: { capex: 100000, opex: 150000 }
 });
@@ -36,6 +40,7 @@ test("accepts exact CAPEX and OPEX totals with manager funding 25% of each", () 
   assert.deepEqual(result.managerPct, { capex: 25, opex: 25 });
   assert.equal(result.transactionCount, 8);
   assert.equal(result.uniquePaymentCount, 8);
+  assert.equal(result.linkedReceiptCount, 8);
 });
 
 test("rejects manager CAPEX contribution below 25%", () => {
@@ -92,4 +97,22 @@ test("rejects incorrect funding totals even when manager percentage is correct",
 
 test("requires an identified manager present in the partner list", () => {
   assert.throws(() => validateFunding({ ...input(validTransactions()), managerPartnerId: "missing" }), /valid manager partner/);
+});
+
+test("rejects a contribution without its matching paid cash receipt", () => {
+  const payload = input(validTransactions());
+  payload.cashTransactions.pop();
+  assert.throws(() => validateFunding(payload), /exactly one matching paid cash\/bank receipt/);
+});
+
+test("rejects duplicated cash receipts for a single contribution", () => {
+  const payload = input(validTransactions());
+  payload.cashTransactions.push({ ...payload.cashTransactions[0], id: "duplicate-receipt" });
+  assert.throws(() => validateFunding(payload), /exactly one matching paid cash\/bank receipt/);
+});
+
+test("rejects a contribution without an account method or account ID", () => {
+  const rows = validTransactions();
+  rows[0].accountId = "";
+  assert.throws(() => validateFunding(input(rows)), /missing its paid account/);
 });
