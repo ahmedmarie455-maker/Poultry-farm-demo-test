@@ -1,36 +1,18 @@
 {
-  "id": "./",
-  "name": "Mar3y Poultry Farm ERP",
-  "short_name": "Mar3y ERP",
-  "description": "Mar3y Poultry Farm management, production, inventory and finance application.",
+  "id": "./?demo=1",
+  "name": "Mar3y Poultry Farm ERP — Demo",
+  "short_name": "Mar3y Demo",
+  "description": "نسخة تجريبية ببيانات افتراضية فقط.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./",
+  "start_url": "./?demo=1",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone"
-  ],
   "orientation": "any",
   "background_color": "#071a1b",
   "theme_color": "#071a1b",
-  "categories": [
-    "business",
-    "productivity",
-    "utilities"
-  ],
+  "categories": ["business", "productivity"],
   "icons": [
-    {
-      "src": "./icons/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/mar3y-pwa.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "./icons/mar3y-pwa.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
