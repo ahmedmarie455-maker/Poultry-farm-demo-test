@@ -1,21 +1,26 @@
-/* Mar3y ERP PWA service worker. Cache v33 refreshes the signed Arabic calligraphy launcher icon. */
-const CACHE_VERSION = 'mar3y-erp-v33';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './js/supabase-data-layer.js', './js/supabase-transaction-layer.js', './js/cloud-migration-planner.js', './js/partner-allocation-engine.js', './icons/mar3y-logo.svg', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/mar3y-pwa.svg'];
-self.addEventListener('install', event => {
+/* Isolated service worker for Mar3y Poultry Farm Demo. */
+const CACHE_VERSION = "mar3y-demo-test-v1";
+const APP_SHELL = [
+  "./", "./index.html", "./manifest.webmanifest", "./demo-seed.js",
+  "./js/supabase-data-layer.js", "./js/supabase-transaction-layer.js",
+  "./js/cloud-migration-planner.js", "./js/partner-allocation-engine.js",
+  "./icons/mar3y-logo.svg", "./icons/mar3y-pwa.svg"
+];
+self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('mar3y-erp-') && key !== CACHE_VERSION).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("mar3y-demo-test-") && key !== CACHE_VERSION).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
-self.addEventListener('fetch', event => {
+self.addEventListener("fetch", event => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
+  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  if (req.mode === "navigate") {
     event.respondWith(fetch(req).then(response => {
       const copy = response.clone();
-      caches.open(CACHE_VERSION).then(cache => cache.put('./index.html', copy));
+      caches.open(CACHE_VERSION).then(cache => cache.put("./index.html", copy));
       return response;
-    }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
+    }).catch(() => caches.match(req).then(hit => hit || caches.match("./index.html"))));
     return;
   }
   event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(response => {
