@@ -71,8 +71,9 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
   expect(state.cycles[0].initialCount).toBe(1000);
   expect(state.cycles[0].snapshot).toBe(true);
   expect(state.cycles[0].managementRatePct).toBe(25);
-  expect(state.cycles[0].managementAllocation).toBe(Math.round(state.cycles[0].netProfit * 0.25 * 100) / 100);
-  expect(state.cycles[0].residualProfit).toBe(Math.round((state.cycles[0].netProfit - state.cycles[0].managementAllocation) * 100) / 100);
+  const eligibleProfit = Math.max(0, state.cycles[0].netProfit);
+  expect(state.cycles[0].managementAllocation).toBe(Math.round(eligibleProfit * 0.25 * 100) / 100);
+  expect(state.cycles[0].residualProfit).toBe(Math.round((eligibleProfit - state.cycles[0].managementAllocation) * 100) / 100);
   expect(state.sales).toBe(1);
   expect(state.feedPurchase).toBe(112500);
   expect(state.capexExpenses).toBe(100000);
