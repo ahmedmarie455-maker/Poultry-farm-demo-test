@@ -11,7 +11,7 @@ Open the published site with `?demo=1` so the browser initializes the synthetic 
 ## Sample data
 - Four fictitious partners, including the manager.
 - EGP 100,000 setup/construction CAPEX and corresponding partner funding.
-- EGP 150,000 cycle OPEX funding, including a 25% manager contribution.
+- EGP 146,500 cycle OPEX funding, including a 25% manager contribution.
 - One completed 36-day production cycle for 1,000 birds.
 - Synthetic feed purchases, daily logs, mortality, medicines, labor, expenses and sales.
 - Management allocation configured at 25% of positive net cycle profit, separately from partner capital balances.
