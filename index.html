@@ -1927,7 +1927,7 @@ const CloudMigrationPreview = {
 };
 
 /* --- 4. GOOGLE APPS SCRIPT CLOUD SYNC --- */
-const CLOUD_PENDING_KEY = "mar3y_erp_v7_cloud_backup_pending";
+const CLOUD_PENDING_KEY = "mar3y_demo_test_cloud_backup_pending";
 const CloudSync = {
   _timer: null,
   _retryTimer: null,
@@ -8299,11 +8299,11 @@ Views.dashboard = function() {
 const _v6OriginalBindGlobalEvents = App.bindGlobalEvents.bind(App);
 App.bindGlobalEvents = function() {
   _v6OriginalBindGlobalEvents();
-  try { document.body.classList.toggle('sidebar-collapsed', localStorage.getItem('mar3y_v7_sidebar_collapsed') === '1'); } catch (_) {}
+  try { document.body.classList.toggle('sidebar-collapsed', localStorage.getItem('mar3y_demo_test_sidebar_collapsed') === '1'); } catch (_) {}
   const collapse = document.getElementById('btn-sidebar-collapse');
   if (collapse) collapse.addEventListener('click', () => {
     document.body.classList.toggle('sidebar-collapsed');
-    try { localStorage.setItem('mar3y_v7_sidebar_collapsed', document.body.classList.contains('sidebar-collapsed') ? '1' : '0'); } catch (_) {}
+    try { localStorage.setItem('mar3y_demo_test_sidebar_collapsed', document.body.classList.contains('sidebar-collapsed') ? '1' : '0'); } catch (_) {}
   });
 };
 
@@ -10571,7 +10571,7 @@ QAEngine.runAll = async function() {
 
 /* MAR3Y bilingual UI layer — expanded bilingual dictionary with dynamic text refresh; presentation only; never modifies business records. */
 (function Mar3yI18n(){
-  const KEY='mar3y_erp_v7_language';
+  const KEY='mar3y_demo_test_language';
   const DICT={
     'لوحة التحكم':'Dashboard','التشغيل والإنتاج':'Operations & Production','الدورات واليوميات':'Cycles & Daily Logs','المعايير وذكاء الإنتاج':'Benchmarks & Production Intelligence','المخازن (MWAC)':'Warehouses (MWAC)','المعاملات التجارية':'Commercial Transactions','المشتريات':'Purchases','المبيعات':'Sales','الموردين':'Suppliers','العملاء':'Customers','المالية والشركاء':'Finance & Partners','الشركاء ورأس المال':'Partners & Capital','المصروفات':'Expenses','الإيرادات الأخرى':'Other Income','الخزنة النقدية':'Cash Treasury','البنوك والمحافظ':'Banks & Wallets','الشيكات':'Cheques','العمالة والرواتب':'Staff & Payroll','الحسابات والنظام':'Accounting & System','القوائم المالية':'Financial Statements','التقارير والطباعة':'Reports & Printing','المستخدمين والتدقيق':'Users & Audit','الإعدادات وفحص QA':'Settings & QA','الرئيسية':'Home','الدورات':'Cycles','الشركاء':'Partners','التقارير':'Reports',
     'مركز متابعة وإدارة المزرعة':'Farm Management & Monitoring Center','مركز قيادة المزرعة · سلامة البيانات والتشغيل':'Farm Command Center · Data Integrity & Operations','إدارة ومتابعة بيانات المزرعة':'Manage and monitor farm data','بحث سريع':'Quick Search','محلي':'Local','خروج':'Log out','مساحة عمل المزرعة':'Farm Workspace','طي القائمة':'Collapse menu','فتح القائمة':'Open menu','تغيير المظهر':'Change theme','التبديل إلى المظهر الفاتح':'Switch to light theme','التبديل إلى المظهر الداكن':'Switch to dark theme','مزامنة سحابية':'Cloud Sync','مركز إدارة المزرعة':'Farm Management Center','القسم غير موجود':'Section not found','وحدة تشغيلية':'Operational Module',
