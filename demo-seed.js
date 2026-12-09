@@ -76,7 +76,7 @@ async function seedDemo() {
   for (const p of partners) {
     TxService.savePartnerTx({
       date: "2026-10-01", partnerId: p.id, type: "إيداع رأس مال",
-      capitalClass: "opex", amount: 37500, accountMethod: "نقدي (خزنة)",
+      capitalClass: "opex", amount: 36625, accountMethod: "نقدي (خزنة)",
       accountId: cashId, notes: "تمويل مصروفات التشغيل للدورة التجريبية — 25%"
     });
   }
@@ -88,7 +88,7 @@ async function seedDemo() {
     partners,
     transactions: fundingTransactions,
     managerPartnerId: "DEMO-MANAGER",
-    expectedTotals: { capex: 100000, opex: 150000 }
+    expectedTotals: { capex: 100000, opex: 146500 }
   });
 
   const supplier = TxService.saveParty("supplier", { name: "مورد الأعلاف — تجريبي", notes: "بيانات افتراضية" });
