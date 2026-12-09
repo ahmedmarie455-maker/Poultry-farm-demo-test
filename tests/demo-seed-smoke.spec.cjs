@@ -15,6 +15,7 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
     cloudUrl: window.DB?.settings?.cloudWebhookUrl || "",
     cloudToken: window.DB?.settings?.cloudBackupToken || "",
     demoMode: window.DB?.settings?.demoMode,
+    managementRatePct: window.DB?.settings?.managementRatePct,
     partners: window.DB?.partners?.length || 0,
     partnerTx: window.DB?.partnerTx?.length || 0,
     fundingValidatorPresent: !!window.PartnerFundingValidation,
@@ -27,7 +28,14 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
       const keys = rows.map(x => [x.partnerId, x.capitalClass, x.date, Number(x.amount || 0).toFixed(2), x.type].join("|"));
       return keys.length - new Set(keys).size;
     })(),
-    cycles: (window.DB?.cycles || []).map(c => ({ status: c.status, logs: (c.logs || []).length, initialCount: c.initialCount, snapshot: !!c.profitAllocationSnapshot })),
+    cycles: (window.DB?.cycles || []).map(c => ({
+      status: c.status, logs: (c.logs || []).length, initialCount: c.initialCount,
+      snapshot: !!c.profitAllocationSnapshot,
+      managementRatePct: c.profitAllocationSnapshot?.managementRatePct,
+      managementAllocation: c.profitAllocationSnapshot?.managementAllocation,
+      netProfit: c.profitAllocationSnapshot?.netProfit,
+      residualProfit: c.profitAllocationSnapshot?.residualProfit
+    })),
     sales: window.DB?.sales?.length || 0,
     feedPurchase: (window.DB?.purchases || []).reduce((s, p) => s + Number(p.total || 0), 0),
     capexExpenses: (window.DB?.expenses || []).filter(x => x.isCapex).reduce((s, x) => s + Number(x.amount || 0), 0),
@@ -45,6 +53,7 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
   expect(state.cloudUrl).toBe("");
   expect(state.cloudToken).toBe("");
   expect(state.demoMode).toBe(true);
+  expect(state.managementRatePct).toBe(25);
   expect(state.partners).toBe(4);
   expect(state.partnerTx).toBe(8);
   expect(state.fundingValidatorPresent).toBe(true);
@@ -61,6 +70,9 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
   expect(state.cycles[0].logs).toBe(36);
   expect(state.cycles[0].initialCount).toBe(1000);
   expect(state.cycles[0].snapshot).toBe(true);
+  expect(state.cycles[0].managementRatePct).toBe(25);
+  expect(state.cycles[0].managementAllocation).toBe(Math.round(state.cycles[0].netProfit * 0.25 * 100) / 100);
+  expect(state.cycles[0].residualProfit).toBe(Math.round((state.cycles[0].netProfit - state.cycles[0].managementAllocation) * 100) / 100);
   expect(state.sales).toBe(1);
   expect(state.feedPurchase).toBe(112500);
   expect(state.capexExpenses).toBe(100000);
