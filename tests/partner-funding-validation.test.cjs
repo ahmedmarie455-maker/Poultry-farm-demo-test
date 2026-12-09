@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { validateFunding } = require("../js/partner-funding-validation.js");
+const PartnerAllocationEngine = require("../js/partner-allocation-engine.js");
 
 const partners = [
   { id: "P1", name: "Partner 1" },
@@ -119,4 +120,33 @@ test("rejects a contribution without an account method or account ID", () => {
   const rows = validTransactions();
   rows[0].accountId = "";
   assert.throws(() => validateFunding(input(rows)), /missing its paid account/);
+});
+
+test("keeps the manager fee separate and distributes the residual by actual capital balances", () => {
+  const result = PartnerAllocationEngine.calculateByCapital({
+    netProfit: 100000,
+    managementRatePct: 25,
+    partners: [
+      { partnerId: "P1", closingCapitalBalance: 50000 },
+      { partnerId: "P2", closingCapitalBalance: 25000 },
+      { partnerId: "P3", closingCapitalBalance: 25000 },
+      { partnerId: "MGR", closingCapitalBalance: 25000 }
+    ]
+  });
+  assert.equal(result.managementAllocation, 25000);
+  assert.equal(result.residualProfit, 75000);
+  assert.equal(result.totalPartnerAllocation, 75000);
+  assert.equal(result.capitalPercentages.find(row => row.partnerId === "P1").allocation, 30000);
+  assert.equal(result.capitalPercentages.find(row => row.partnerId === "MGR").allocation, 15000);
+});
+
+test("does not pay a management fee or partner distribution on non-positive profit", () => {
+  const result = PartnerAllocationEngine.calculateByCapital({
+    netProfit: -1000,
+    managementRatePct: 25,
+    partners: [{ partnerId: "MGR", closingCapitalBalance: 25000 }]
+  });
+  assert.equal(result.managementAllocation, 0);
+  assert.equal(result.totalPartnerAllocation, 0);
+  assert.equal(result.isDistributable, false);
 });
