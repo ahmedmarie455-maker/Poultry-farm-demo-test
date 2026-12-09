@@ -11936,6 +11936,11 @@ QAEngine.runAll = async function() {
   }
   return results;
 };
+// Explicit bridge for the isolated demo bootstrap loaded as a separate classic script.
+window.AuthService = AuthService;
+window.TxService = TxService;
+window.App = App;
+
 </script>
 
 <script src="./demo-seed.js"></script>
