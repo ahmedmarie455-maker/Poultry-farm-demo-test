@@ -15,7 +15,11 @@
     const args = input || {};
     const partners = Array.isArray(args.partners) ? args.partners : [];
     const transactions = Array.isArray(args.transactions) ? args.transactions : [];
-    const cashTransactions = Array.isArray(args.cashTransactions) ? args.cashTransactions : [];
+    const cashTransactions = Array.isArray(args.cashTransactions)
+      ? args.cashTransactions
+      : (typeof globalThis !== "undefined" && globalThis.DB
+        ? [...(globalThis.DB.treasuryTx || []), ...(globalThis.DB.bankTx || [])]
+        : []);
     const managerId = String(args.managerPartnerId || "");
     const expected = args.expectedTotals || {};
     if (!managerId || !partners.some(p => String(p.id) === managerId)) throw new Error("A valid manager partner is required.");
