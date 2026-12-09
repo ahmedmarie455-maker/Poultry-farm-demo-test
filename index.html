@@ -1376,11 +1376,11 @@ const supabaseClient = MAR3Y_BACKEND !== "local" && window.supabase?.createClien
    ============================================================================ */
 
 const APP_VERSION = "7.1.0";
-const STORAGE_KEY = "mar3y_erp_v7_db";
-const SNAPSHOT_KEY = "mar3y_erp_v7_snapshots";
-const SESSION_KEY = "mar3y_erp_v7_session";
-const LEGACY_KEYS = ["mar3y_erp_v6_db", "mar3y_erp_v5_db", "mar3y_erp_v4_db", "mar3y_erp_v3_db", "mar3y_poultry_db", "mar3y_erp_db", "mar3y_db", "poultryERP_db"];
-const LEGACY_SNAPSHOT_KEYS = ["mar3y_erp_v6_snapshots", "mar3y_erp_v5_snapshots", "mar3y_erp_v4_snapshots", "mar3y_erp_v3_snapshots"];
+const STORAGE_KEY = "mar3y_demo_test_db";
+const SNAPSHOT_KEY = "mar3y_demo_test_snapshots";
+const SESSION_KEY = "mar3y_demo_test_session";
+const LEGACY_KEYS = [];
+const LEGACY_SNAPSHOT_KEYS = [];
 
 const ALL_SECTIONS = [
   "dashboard","cycles","benchmark","warehouses","purchases","sales",
@@ -1795,7 +1795,7 @@ const StorageEngine = {
       } catch (e) {
         sawCorrupt = true;
         lastError = e;
-        try { localStorage.setItem("mar3y_erp_v7_corrupt_backup", raw); } catch (_) {}
+        try { localStorage.setItem("mar3y_demo_test_corrupt_backup", raw); } catch (_) {}
         console.error("Storage read failed for", key, e);
         // Never fall back to an older copy after a corrupt current database was found.
         break;
@@ -11938,5 +11938,6 @@ QAEngine.runAll = async function() {
 };
 </script>
 
+<script src="./demo-seed.js"></script>
 </body>
 </html>
