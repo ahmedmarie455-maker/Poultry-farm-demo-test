@@ -15,6 +15,7 @@
     const args = input || {};
     const partners = Array.isArray(args.partners) ? args.partners : [];
     const transactions = Array.isArray(args.transactions) ? args.transactions : [];
+    const cashTransactions = Array.isArray(args.cashTransactions) ? args.cashTransactions : [];
     const managerId = String(args.managerPartnerId || "");
     const expected = args.expectedTotals || {};
     if (!managerId || !partners.some(p => String(p.id) === managerId)) throw new Error("A valid manager partner is required.");
@@ -34,6 +35,13 @@
       if (capitalClass !== "capex" && capitalClass !== "opex") throw new Error("Funding transaction has an invalid capital class at index " + index + ".");
       if (tx.type !== "إيداع رأس مال") throw new Error("Funding transaction must be a capital contribution at index " + index + ".");
       const amount = money(tx.amount, "transactions[" + index + "].amount");
+      if (!tx.accountMethod || !tx.accountId) throw new Error("Funding contribution is missing its paid account at index " + index + ".");
+      if (!tx.id) throw new Error("Funding contribution is missing its transaction ID at index " + index + ".");
+      const linkedCash = cashTransactions.filter(effect => effect.refType === "partnerTx" && String(effect.refId) === String(tx.id));
+      if (linkedCash.length !== 1 || linkedCash[0].type !== "وارد" ||
+          Math.abs(Number(linkedCash[0].amount) - amount) > 0.01) {
+        throw new Error("Funding contribution " + tx.id + " must have exactly one matching paid cash/bank receipt.");
+      }
       if (tx.id != null && String(tx.id)) {
         const id = String(tx.id);
         if (seenIds.has(id)) throw new Error("Duplicate funding transaction ID: " + id);
@@ -65,6 +73,7 @@
         opex: Math.round(managerTotals.opex / totals.opex * 10000) / 100
       },
       transactionCount: transactions.length,
+      linkedReceiptCount: transactions.length,
       uniquePaymentCount: seenPayments.size
     };
   }
