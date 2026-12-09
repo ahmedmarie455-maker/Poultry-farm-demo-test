@@ -2,26 +2,33 @@ const { test, expect } = require("@playwright/test");
 
 test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
   const pageErrors = [];
+  const consoleErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.goto("/?demo=1");
-  await expect.poll(async () => page.evaluate(() => localStorage.getItem("mar3y_demo_test_seed_v1")), { timeout: 60000 }).toBe("complete");
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  await page.goto("/?demo=1", { waitUntil: "domcontentloaded", timeout: 45000 });
+  await page.waitForTimeout(8000);
 
   const state = await page.evaluate(() => ({
+    seed: localStorage.getItem("mar3y_demo_test_seed_v1"),
     storageKey: localStorage.getItem("mar3y_demo_test_db") !== null,
     legacyStorage: localStorage.getItem("mar3y_erp_v7_db") !== null,
-    cloudUrl: DB.settings.cloudWebhookUrl || "",
-    cloudToken: DB.settings.cloudBackupToken || "",
-    demoMode: DB.settings.demoMode,
-    partners: DB.partners.length,
-    partnerTx: DB.partnerTx.length,
-    capexContributions: DB.partnerTx.filter(x => x.capitalClass === "capex").reduce((s, x) => s + Number(x.amount || 0), 0),
-    opexContributions: DB.partnerTx.filter(x => x.capitalClass === "opex").reduce((s, x) => s + Number(x.amount || 0), 0),
-    cycles: DB.cycles.map(c => ({ status: c.status, logs: (c.logs || []).length, initialCount: c.initialCount, snapshot: !!c.profitAllocationSnapshot })),
-    sales: DB.sales.length,
-    feedPurchase: DB.purchases.reduce((s, p) => s + Number(p.total || 0), 0),
-    capexExpenses: DB.expenses.filter(x => x.isCapex).reduce((s, x) => s + Number(x.amount || 0), 0)
+    cloudUrl: window.DB?.settings?.cloudWebhookUrl || "",
+    cloudToken: window.DB?.settings?.cloudBackupToken || "",
+    demoMode: window.DB?.settings?.demoMode,
+    partners: window.DB?.partners?.length || 0,
+    partnerTx: window.DB?.partnerTx?.length || 0,
+    capexContributions: (window.DB?.partnerTx || []).filter(x => x.capitalClass === "capex").reduce((s, x) => s + Number(x.amount || 0), 0),
+    opexContributions: (window.DB?.partnerTx || []).filter(x => x.capitalClass === "opex").reduce((s, x) => s + Number(x.amount || 0), 0),
+    cycles: (window.DB?.cycles || []).map(c => ({ status: c.status, logs: (c.logs || []).length, initialCount: c.initialCount, snapshot: !!c.profitAllocationSnapshot })),
+    sales: window.DB?.sales?.length || 0,
+    feedPurchase: (window.DB?.purchases || []).reduce((s, p) => s + Number(p.total || 0), 0),
+    capexExpenses: (window.DB?.expenses || []).filter(x => x.isCapex).reduce((s, x) => s + Number(x.amount || 0), 0),
+    loginError: document.getElementById("login-error")?.innerText || "",
+    bodyText: document.body.innerText.slice(0, 700)
   }));
+  console.log("DEMO_SMOKE_DEBUG", JSON.stringify({ state, pageErrors, consoleErrors }));
 
+  expect(state.seed, JSON.stringify({ state, pageErrors, consoleErrors })).toBe("complete");
   expect(state.storageKey).toBe(true);
   expect(state.legacyStorage).toBe(false);
   expect(state.cloudUrl).toBe("");
