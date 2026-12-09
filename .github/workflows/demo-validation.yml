@@ -27,7 +27,10 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check demo-seed.js
+          node --check js/partner-funding-validation.js
           node --check js/partner-allocation-engine.js
           node --check sw.js
+      - name: Run partner funding unit tests
+        run: node --test tests/partner-funding-validation.test.cjs
       - name: Run browser smoke test
-        run: npx playwright test
+        run: npx playwright test tests/demo-seed-smoke.spec.cjs
