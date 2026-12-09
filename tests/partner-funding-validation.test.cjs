@@ -150,3 +150,24 @@ test("does not pay a management fee or partner distribution on non-positive prof
   assert.equal(result.totalPartnerAllocation, 0);
   assert.equal(result.isDistributable, false);
 });
+
+test("uses the live demo database receipts when the seed calls the validator without an explicit receipt list", () => {
+  const payload = input(validTransactions());
+  const previousDB = globalThis.DB;
+  globalThis.DB = {
+    treasuryTx: payload.cashTransactions,
+    bankTx: []
+  };
+  try {
+    const result = validateFunding({
+      partners: payload.partners,
+      transactions: payload.transactions,
+      managerPartnerId: payload.managerPartnerId,
+      expectedTotals: payload.expectedTotals
+    });
+    assert.equal(result.linkedReceiptCount, 8);
+  } finally {
+    if (previousDB === undefined) delete globalThis.DB;
+    else globalThis.DB = previousDB;
+  }
+});
