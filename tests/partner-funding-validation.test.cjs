@@ -46,21 +46,21 @@ test("accepts exact CAPEX and OPEX totals with manager funding 25% of each", () 
 test("rejects manager CAPEX contribution below 25%", () => {
   const rows = validTransactions();
   rows[3] = tx("cm", "MGR", "capex", 24999);
+  rows[0] = tx("c1", "P1", "capex", 25001);
   assert.throws(() => validateFunding(input(rows)), /CAPEX contribution must equal 25%/);
 });
 
 test("rejects manager OPEX contribution below 25%", () => {
   const rows = validTransactions();
   rows[7] = tx("om", "MGR", "opex", 37499);
+  rows[4] = tx("o1", "P1", "opex", 37501);
   assert.throws(() => validateFunding(input(rows)), /OPEX contribution must equal 25%/);
 });
 
 test("rejects duplicate transaction IDs", () => {
   const rows = validTransactions();
   rows[7].id = rows[0].id;
-  const payload = input(rows);
-  payload.cashTransactions = payload.cashTransactions.slice(0, 7);
-  assert.throws(() => validateFunding(payload), /Duplicate funding transaction ID/);
+  assert.throws(() => validateFunding(input(rows)), /Duplicate funding transaction ID/);
 });
 
 test("rejects duplicate logical payments even when IDs differ", () => {
