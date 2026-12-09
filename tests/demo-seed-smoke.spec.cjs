@@ -78,6 +78,7 @@ test("demo boots with isolated synthetic full-cycle data", async ({ page }) => {
   expect(state.feedPurchase).toBe(112500);
   expect(state.capexExpenses).toBe(100000);
   expect(pageErrors).toEqual([]);
+  expect(consoleErrors).toEqual([]);
 
   await page.reload({ waitUntil: "domcontentloaded", timeout: 45000 });
   await page.waitForTimeout(1500);
