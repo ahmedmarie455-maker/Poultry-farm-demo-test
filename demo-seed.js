@@ -19,9 +19,11 @@ function ensureFundingValidator() {
 
 async function seedDemo() {
   if (localStorage.getItem(SEED_KEY) === "complete") return;
-  if (!window.DB || typeof AuthService === "undefined" || typeof TxService === "undefined" || typeof App === "undefined") {
-    throw new Error("Demo prerequisites are missing.");
-  }
+  const authService = window.AuthService;
+  const txService = window.TxService;
+  const app = window.App;
+  const missing = [!window.DB && "DB", !authService && "AuthService", !txService && "TxService", !app && "App"].filter(Boolean);
+  if (missing.length) throw new Error("Demo prerequisites are missing: " + missing.join(", ") + ".");
   const fundingValidator = await ensureFundingValidator();
 
   DB.settings.farmName = "Mar3y Poultry Farm — DEMO";
@@ -34,10 +36,10 @@ async function seedDemo() {
   DB.settings.lastCloudSync = "";
 
   if (!(DB.users || []).length) {
-    const created = await AuthService.createLocalOwner("Demo Owner", DEMO_USER, DEMO_PASSWORD);
+    const created = await authService.createLocalOwner("Demo Owner", DEMO_USER, DEMO_PASSWORD);
     if (!created.ok) throw new Error(created.error || "Could not create demo owner.");
   } else {
-    AuthService.currentUser = DB.users[0];
+    authService.currentUser = DB.users[0];
     localStorage.setItem("mar3y_demo_test_session", DB.users[0].id);
   }
 
@@ -64,7 +66,7 @@ async function seedDemo() {
   // This is sample data only, not a rule that other projects must split equally.
   // The separate 25% management allocation is calculated from positive net profit.
   for (const p of partners) {
-    TxService.savePartnerTx({
+    txService.savePartnerTx({
       date: "2026-09-25", partnerId: p.id, type: "إيداع رأس مال",
       capitalClass: "capex", amount: 25000, accountMethod: "نقدي (خزنة)",
       accountId: cashId, notes: "مساهمة تأسيس وإنشاءات تجريبية — 25%"
@@ -169,12 +171,12 @@ async function seedDemo() {
   DB.settings.demoNotice = "بيانات تجريبية بالكامل — لا تستخدمها في محاسبة فعلية.";
   if (!StorageEngine.save(DB, { skipCloud: true })) throw new Error("Could not persist demo data locally.");
   localStorage.setItem(SEED_KEY, "complete");
-  App.enterApp();
+  app.enterApp();
   if (window.UI && UI.toast) UI.toast("تم تحميل بيانات المزرعة التجريبية بنجاح.", "success");
 }
 
-const originalInit = App.init.bind(App);
-App.init = async function () {
+const originalInit = window.App.init.bind(window.App);
+window.App.init = async function () {
   await originalInit();
   if (new URLSearchParams(location.search).get("demo") !== "1") return;
   try { await seedDemo(); }
