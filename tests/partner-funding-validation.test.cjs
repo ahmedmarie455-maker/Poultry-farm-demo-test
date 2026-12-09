@@ -60,7 +60,9 @@ test("rejects manager OPEX contribution below 25%", () => {
 test("rejects duplicate transaction IDs", () => {
   const rows = validTransactions();
   rows[7].id = rows[0].id;
-  assert.throws(() => validateFunding(input(rows)), /Duplicate funding transaction ID/);
+  const payload = input(rows);
+  payload.cashTransactions = payload.cashTransactions.filter((receipt, index) => index !== 7);
+  assert.throws(() => validateFunding(payload), /Duplicate funding transaction ID/);
 });
 
 test("rejects duplicate logical payments even when IDs differ", () => {
