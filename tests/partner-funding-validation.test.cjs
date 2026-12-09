@@ -18,8 +18,8 @@ function validTransactions() {
   return [
     tx("c1", "P1", "capex", 25000), tx("c2", "P2", "capex", 25000),
     tx("c3", "P3", "capex", 25000), tx("cm", "MGR", "capex", 25000),
-    tx("o1", "P1", "opex", 37500), tx("o2", "P2", "opex", 37500),
-    tx("o3", "P3", "opex", 37500), tx("om", "MGR", "opex", 37500)
+    tx("o1", "P1", "opex", 36625), tx("o2", "P2", "opex", 36625),
+    tx("o3", "P3", "opex", 36625), tx("om", "MGR", "opex", 36625)
   ];
 }
 
@@ -31,13 +31,13 @@ const input = transactions => ({
     type: "وارد", amount: row.amount, date: row.date
   })),
   managerPartnerId: "MGR",
-  expectedTotals: { capex: 100000, opex: 150000 }
+  expectedTotals: { capex: 100000, opex: 146500 }
 });
 
 test("accepts exact CAPEX and OPEX totals with manager funding 25% of each", () => {
   const result = validateFunding(input(validTransactions()));
-  assert.deepEqual(result.totals, { capex: 100000, opex: 150000 });
-  assert.deepEqual(result.managerTotals, { capex: 25000, opex: 37500 });
+  assert.deepEqual(result.totals, { capex: 100000, opex: 146500 });
+  assert.deepEqual(result.managerTotals, { capex: 25000, opex: 36625 });
   assert.deepEqual(result.managerPct, { capex: 25, opex: 25 });
   assert.equal(result.transactionCount, 8);
   assert.equal(result.uniquePaymentCount, 8);
@@ -53,8 +53,8 @@ test("rejects manager CAPEX contribution below 25%", () => {
 
 test("rejects manager OPEX contribution below 25%", () => {
   const rows = validTransactions();
-  rows[7] = tx("om", "MGR", "opex", 37499);
-  rows[4] = tx("o1", "P1", "opex", 37501);
+  rows[7] = tx("om", "MGR", "opex", 36624);
+  rows[4] = tx("o1", "P1", "opex", 36626);
   assert.throws(() => validateFunding(input(rows)), /OPEX contribution must equal 25%/);
 });
 
